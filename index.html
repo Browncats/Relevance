@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relevance</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#F4F5F7;font-family:'Inter',system-ui,sans-serif;color:#111827}
+a{color:inherit}
+a:hover{text-decoration:underline}
+button{font-family:'Inter',system-ui,sans-serif}
+[id]{scroll-margin-top:12px}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px">This demo needs JavaScript turned on to show its content.</p></noscript>
+<div style="background: #F4F5F7; font-family: 'Inter', system-ui, sans-serif; color: #111827">
+
+<!-- Top bar -->
+<div style="max-width: 1120px; margin: 0 auto; padding: 20px 16px 0; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.01em">Relevance</div>
+<div style="font-size: 14px; color: #4B5563">Date: x/x/x</div>
+<div style="margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px">
+<div style="font-size: 14px; font-weight: 600">Show me news for</div>
+<div role="group" aria-label="News scope" id="scopeBtns" style="display: flex; border: 1px solid #111827; border-radius: 10px; overflow: hidden"></div>
+</div>
+</div>
+
+<!-- Hero -->
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px 16px 0; box-sizing: border-box">
+<div id="scopeLabel" style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4B5563"></div>
+<h1 id="hero" style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(28px, 5vw, 44px); line-height: 1.12; letter-spacing: -0.02em; max-width: 900px"></h1>
+</div>
+
+<!-- At a glance -->
+<div id="glance" style="max-width: 1120px; margin: 0 auto; padding: 24px 16px 0; box-sizing: border-box">
+<div style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px">At a glance</div>
+<div id="glanceGrid" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px"></div>
+</div>
+
+<!-- Area tiles -->
+<div style="max-width: 1120px; margin: 0 auto; padding: 36px 16px 0; box-sizing: border-box">
+<div style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px">What is happening in each area</div>
+<div id="tiles" style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px"></div>
+</div>
+
+<!-- What this means for you -->
+<div id="for-you" style="max-width: 1120px; margin: 0 auto; padding: 48px 16px 0; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; border-bottom: 2px solid #111827; padding-bottom: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 26px">What this means for you</h2>
+<div id="forYouSub" style="font-size: 15px; color: #4B5563"></div>
+</div>
+<div id="forYou" style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px"></div>
+</div>
+<div style="max-width: 1120px; margin: 0 auto; padding: 8px 16px 0; box-sizing: border-box"><a href="#glance" style="font-size: 14px; font-weight: 600; color: #1D4ED8; text-decoration: none; padding: 12px 0; display: inline-block">&uarr; Back to overview</a></div>
+
+<!-- Stories -->
+<div id="stories" style="max-width: 1120px; margin: 0 auto; padding: 48px 16px 0; box-sizing: border-box">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 26px">The stories behind the trends</h2>
+<div style="margin-top: 6px; font-size: 15px; color: #4B5563">Pick an area to see the stories that explain its trend.</div>
+<div role="group" aria-label="Choose an area" id="tabs" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px"></div>
+<div id="selHead" style="margin-top: 24px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding-bottom: 12px"></div>
+<div id="cards" style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px"></div>
+</div>
+<div id="backRow" style="max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 4px 24px"></div>
+
+</div>
+
+<script>
+var META = [
+{ id: 'gov', name: 'Government & Politics', covers: 'Elections, laws, courts and how public decisions get made.', color: '#1D4ED8', tint: '#EFF4FF' },
+{ id: 'econ', name: 'Economy', covers: 'Jobs, prices, spending and how businesses are doing.', color: '#15803D', tint: '#E8F6EC' },
+{ id: 'world', name: 'World', covers: 'How countries deal with each other: trade, diplomacy and conflict.', color: '#C2410C', tint: '#FFF1E8' },
+{ id: 'tech', name: 'Technology', covers: 'New tools such as AI, and the rules and risks that come with them.', color: '#6D28D9', tint: '#F3EEFF' },
+{ id: 'health', name: 'Health', covers: 'Public health, health care costs and access to care.', color: '#BE123C', tint: '#FFF0F3' },
+{ id: 'climate', name: 'Climate & Environment', covers: 'Weather, energy and how the environment shapes daily life.', color: '#0F766E', tint: '#E6F6F4' }
+];
+var SCOPES = [
+{ id: 'national', name: 'National' },
+{ id: 'state', name: 'State' },
+{ id: 'local', name: 'Local' }
+];
+
+var DATA = (function () {
+var ago = { 'Nov 27': '2h ago', 'Nov 26': '1d ago', 'Nov 25': '2d ago' };
+var c = function (tag, date, stat, statLabel, headline, summary, affects) {
+return { tag: tag, date: date, stat: stat, statLabel: statLabel, headline: headline, summary: summary, affects: affects, source: '[Source name] · ' + ago[date], hasStat: !!stat };
+};
+var PACE = {
+up: { dir: 'Speeding up', rot: '0deg', points: '0,32 20,30 40,26 60,27 80,18 100,12 120,6' },
+flat: { dir: 'Steady', rot: '45deg', points: '0,22 20,20 40,24 60,21 80,23 100,21 120,22' },
+down: { dir: 'Slowing down', rot: '90deg', points: '0,8 20,10 40,14 60,16 80,22 100,26 120,32' }
+};
+var t = function (now, pace, head, why, forYou, cards) {
+return Object.assign({ now: now, head: head, why: why, forYou: forYou, cards: cards }, PACE[pace]);
+};
+var S = 'Sample: ';
+
+return {
+national: {
+label: 'National',
+hero: 'The economy is growing slowly, government is racing a deadline, and technology is moving faster than the rules around it.',
+forYou: [
+{ title: 'Your wallet', text: S + 'which of these trends could change what you pay for groceries, rent, loans or travel, and roughly when you would notice.', watch: 'Watch for: [date or announcement]' },
+{ title: 'Your daily life', text: S + 'how deadlines, health costs, weather or new tech could change the services you rely on.', watch: 'Watch for: [date or announcement]' },
+{ title: 'What you can do', text: S + 'who to contact, what to read next and which decisions are coming up.', watch: 'Next step: [action or link]' }
+],
+themes: {
+gov: t('Divided, deadline-driven', 'up', 'Legislative deadlines are pulling attention to the front of the news', 'More stories this week focus on what must pass before the next cutoff, and who is pushing back.', 'Federal programs and services you use, from benefits to travel, could be affected.', [
+c('Legislation', 'Nov 27', '[##]', 'days until the next funding deadline', 'Lawmakers face a shrinking window to agree on a spending plan', S + 'the main sticking points and who is on each side.', 'Federal programs and workers'),
+c('Elections', 'Nov 26', '', '', 'Post-election counts and certifications continue in several places', S + 'what is still being counted and when results are final.', 'Voters and local election offices'),
+c('Courts', 'Nov 25', '', '', 'A pending ruling could change how a major rule is enforced', S + 'what the case is about and what happens either way.', 'Businesses and people covered by the rule')
+]),
+econ: t('Growing slowly, prices still high', 'flat', 'Growth is slowing while prices stay high for everyday items', 'Hiring is steady, but price increases are easing more slowly than many hoped.', 'What you pay for groceries, rent and loans, and how secure jobs feel.', [
+c('Prices', 'Nov 27', '[##]%', 'yearly rise in prices', 'Everyday prices are still rising, but more slowly', S + 'which items are driving the change.', 'Shoppers and households on fixed budgets'),
+c('Jobs', 'Nov 26', '[##]', 'jobs added last month', 'Hiring continues at a measured pace', S + 'which industries are hiring and which are cutting back.', 'Workers and job seekers'),
+c('Interest rates', 'Nov 25', '', '', 'Borrowing costs stay in focus ahead of the next central bank meeting', S + 'what could change and what it means for loans and savings.', 'Borrowers, savers and homebuyers')
+]),
+world: t('Talking, not settling', 'flat', 'Diplomatic talks continue, with few breakthroughs so far', 'Coverage is flat week over week. Most movement is in negotiations rather than new events.', 'Prices of imported goods and international travel plans are the likeliest places to notice it.', [
+c('Diplomacy', 'Nov 27', '', '', 'Negotiators extend talks without announcing a deal', S + 'who is at the table and what comes next.', 'Travelers and families with ties abroad'),
+c('Trade', 'Nov 26', '[##]%', 'change in a key trade figure', 'Shipping and trade data point to a slow but steady shift', S + 'which goods and routes are affected.', 'Importers and shoppers'),
+c('Humanitarian', 'Nov 25', '', '', 'Aid agencies call for wider access as winter approaches', S + 'where the need is greatest and what limits the response.', 'Donors and aid workers')
+]),
+tech: t('Fast-moving, lightly regulated', 'up', 'AI products are shipping faster than the rules can keep up', 'Launch announcements are up, and regulators are responding with reviews rather than new laws.', 'The apps you use and how your data is handled may change.', [
+c('AI', 'Nov 27', '', '', 'Several companies announce new AI features within the same week', S + 'what is new and who it is for.', 'Anyone using AI tools'),
+c('Policy', 'Nov 26', '', '', 'Regulators open reviews of how AI tools are tested and labeled', S + 'which agencies are involved and what they are asking for.', 'Companies building or buying AI'),
+c('Security', 'Nov 25', '[##]', 'services affected by a reported outage', 'A widespread outage shows how many apps share the same backbone', S + 'what failed, how long it lasted and what users should know.', 'Everyday app users')
+]),
+health: t('Stable, with cost pressure', 'flat', 'Insurance choices and seasonal illness are the main health stories', 'Enrollment deadlines and rising prices are being covered alongside the start of flu season.', 'Your insurance choices, prescription costs and seasonal health risks.', [
+c('Insurance', 'Nov 27', '', '', 'Open enrollment deadlines are approaching for many plans', S + 'what changes next year and how to compare options.', 'People choosing or renewing coverage'),
+c('Public health', 'Nov 26', '[##]', 'cases reported this week', 'Seasonal illness is rising in several regions', S + 'who is most at risk and what is recommended.', 'Older adults, children and caregivers'),
+c('Costs', 'Nov 25', '', '', 'Prescription prices draw attention from lawmakers and employers', S + 'which drugs are involved and what could change.', 'Patients and employers')
+]),
+climate: t('Warming, with more extreme weather', 'up', 'Extreme weather and energy costs are being covered together', 'Winter forecasts, power demand and energy prices are showing up in the same stories.', 'Heating bills, travel disruptions and local safety planning.', [
+c('Weather', 'Nov 27', '', '', 'Winter outlook points to a colder, stormier season in some regions', S + 'which regions and what officials advise.', 'Commuters, travelers and utility customers'),
+c('Energy', 'Nov 26', '[##]%', 'change in a typical heating bill', 'Heating costs are expected to shift this winter', S + 'what is driving the change.', 'Households and small businesses'),
+c('Environment', 'Nov 25', '', '', 'New rules on emissions and water quality are under review', S + 'who is affected and when changes could start.', 'Industry and nearby communities')
+])
+}
+},
+state: {
+label: '[Your state]',
+hero: "[Your state]'s budget and new rules are the focus, while the wider economy and world events show up in prices and jobs.",
+forYou: [
+{ title: 'State taxes and fees', text: S + 'whether any budget proposals could change your taxes, license fees or tuition, and when.', watch: 'Watch for: [vote or hearing date]' },
+{ title: 'Schools, roads and services', text: S + 'which state decisions could change schools, roads, hospitals or programs near you.', watch: 'Watch for: [decision date]' },
+{ title: 'Have your say', text: S + 'how to reach your state representatives and where public comment is open.', watch: 'Next step: [contact or link]' }
+],
+themes: {
+gov: t('Planning for a new session', 'up', 'State lawmakers are lining up budget and policy decisions for the new year', 'Committees and hearings are being scheduled, and several bills are expected to move soon.', 'State taxes, school funding and local services could change.', [
+c('Budget', 'Nov 27', '[##]', 'projected budget gap', 'State budget talks begin with a gap to close', S + 'where the shortfall comes from and what options are on the table.', 'Taxpayers and state programs'),
+c('Education', 'Nov 26', '', '', 'A school funding proposal heads to committee', S + 'what would change for districts and when a vote could happen.', 'Families and school districts'),
+c('Housing', 'Nov 25', '', '', 'New housing rules are up for a vote', S + 'what the rules would allow and who supports or opposes them.', 'Renters and homeowners')
+]),
+econ: t('Mixed by region', 'flat', 'The job market in [Your state] is holding up, but costs are squeezing households', 'Unemployment is steady, while housing and energy costs weigh on family budgets.', 'Rent, utility bills and your hours at work.', [
+c('Jobs', 'Nov 27', '[##]%', 'state unemployment rate', 'Employers in [Your state] keep hiring at a steady pace', S + 'which industries are growing and which are slowing.', 'Workers and job seekers'),
+c('Housing costs', 'Nov 26', '', '', 'Rents and home prices keep rising faster than paychecks', S + 'which areas are affected most.', 'Renters and first-time buyers'),
+c('Small business', 'Nov 25', '', '', 'Small businesses brace for the holiday season', S + 'what owners expect and what could change that.', 'Shop owners and their employees')
+]),
+world: t('Felt through trade', 'down', 'Global events are reaching [Your state] mainly through trade and shipping', 'Direct coverage is fading. What remains is about prices, ports and local employers.', 'Local manufacturers, ports and the prices on store shelves are the main exposure.', [
+c('Trade', 'Nov 27', '', '', 'Port and shipping activity is shifting how goods reach [Your state]', S + 'which goods are affected and what it could mean for prices.', 'Local retailers and shoppers'),
+c('Jobs', 'Nov 26', '[##]', 'local jobs tied to overseas demand', 'Employers watch overseas demand as orders change', S + 'which industries are most exposed.', 'Manufacturing and farm workers'),
+c('Community', 'Nov 25', '', '', 'Universities and communities prepare for changes in international travel', S + 'what is changing for students and visitors.', 'Students and visitors')
+]),
+tech: t('States moving first', 'up', 'State agencies are setting their own rules for AI and data privacy', 'With few national rules in place, states are moving first, and the details differ from place to place.', 'How businesses collect your data, and what protections you have, may change.', [
+c('Privacy', 'Nov 27', '', '', 'A state privacy law takes effect next year', S + 'what companies must do and what rights residents will have.', 'Anyone with an online account'),
+c('AI', 'Nov 26', '', '', 'State agencies publish guidance on using AI', S + 'what the guidance allows, restricts and requires.', 'State employees and contractors'),
+c('Broadband', 'Nov 25', '[##]', 'households to be connected', 'Rural broadband funding is being awarded', S + 'which areas are included and when service starts.', 'Rural households and small businesses')
+]),
+health: t('Stretched in places', 'flat', 'Hospitals and clinics in [Your state] are preparing for a busy winter', 'Staffing, seasonal illness and rural access are the main themes in state coverage.', 'How quickly you can get care and what it costs.', [
+c('Hospitals', 'Nov 27', '', '', 'Hospitals add staff and beds ahead of flu season', S + 'which regions are most strained.', 'Patients and hospital workers'),
+c('Rural access', 'Nov 26', '[##]', 'miles to the nearest clinic in some counties', 'Rural clinics struggle to keep services open', S + 'what funding or staffing could change.', 'Rural residents'),
+c('Insurance', 'Nov 25', '', '', 'State insurance marketplace opens with new plan options', S + 'what is new and how to compare plans.', 'People buying their own coverage')
+]),
+climate: t('Weather risk rising', 'up', 'State officials are preparing for storms, floods and heating demand', 'Emergency planning and utility costs are the main stories this week.', 'Home insurance costs, road safety and utility bills.', [
+c('Storm prep', 'Nov 27', '', '', 'Emergency agencies update winter storm plans', S + 'what changed and what residents should do.', 'Residents in storm-prone areas'),
+c('Power grid', 'Nov 26', '[##]%', 'expected rise in winter power demand', 'Utilities plan for higher winter demand', S + 'what could affect prices or reliability.', 'Utility customers'),
+c('Water', 'Nov 25', '', '', 'Regulators review water quality standards', S + 'which communities are most affected.', 'Households on local water systems')
+])
+}
+},
+local: {
+label: '[Your area]',
+hero: 'In [Your area], the news is about budgets, schools and building projects, with the wider economy felt through prices, jobs and rent.',
+forYou: [
+{ title: 'Your bills and property', text: S + 'whether budget votes could change local taxes, fees or utility rates, and the likely range.', watch: 'Watch for: [meeting date]' },
+{ title: 'Your neighborhood', text: S + 'which projects, closures or rule changes are planned near where you live or work.', watch: 'Watch for: [project or date]' },
+{ title: 'Show up locally', text: S + 'when and where meetings happen, and how to comment in person or online.', watch: 'Next step: [meeting link]' }
+],
+themes: {
+gov: t('Routine meetings, heavy agendas', 'flat', 'City and county boards are taking up budgets and zoning', 'Meetings are routine but the agendas are heavy. Public comment windows are open on several items.', 'Property taxes, road work and what gets built near you could change.', [
+c('City council', 'Nov 27', '[##]', 'days until the budget vote', "City council votes on next year's budget soon", S + 'the biggest line items and what residents have asked for.', 'Residents and local businesses'),
+c('Zoning', 'Nov 26', '', '', 'A zoning change could allow new homes near transit', S + 'what would be allowed, where, and what neighbors say.', 'Neighbors and renters'),
+c('Schools', 'Nov 25', '', '', 'School board weighs a calendar change', S + 'what is proposed and when families will hear a decision.', 'Parents, students and staff')
+]),
+econ: t('Cautious spending', 'flat', 'Local businesses are cautious as holiday spending begins', 'Store owners report steady foot traffic but careful spending.', 'Where you shop, local hiring and what you pay in rent.', [
+c('Retail', 'Nov 27', '', '', 'Downtown shops report steady crowds but smaller purchases', S + 'what owners expect for the rest of the season.', 'Shoppers and shop owners'),
+c('Jobs', 'Nov 26', '[##]', 'open positions at local employers', 'Local employers add seasonal workers', S + 'which employers are hiring and what they pay.', 'Job seekers and students'),
+c('Housing', 'Nov 25', '', '', 'Rents in [Your area] continue to climb', S + 'which neighborhoods are affected and why.', 'Renters and landlords')
+]),
+world: t('Felt through jobs and families', 'down', 'Global events show up locally through jobs, shipping and community ties', 'There is little direct coverage. Stories focus on local employers and families with connections abroad.', 'Local employers, travel and families with ties abroad are the most likely to feel it.', [
+c('Jobs', 'Nov 27', '', '', 'A local employer reports changes tied to overseas orders', S + 'what changed and how many workers are involved.', 'Employees and suppliers'),
+c('Community', 'Nov 26', '', '', 'Local groups organize relief efforts for families abroad', S + 'who is organizing and how to take part.', 'Neighbors with ties abroad'),
+c('Travel', 'Nov 25', '[##]', 'international routes affected', 'The local airport sees changes in international routes', S + 'which routes changed and what travelers should check.', 'Travelers')
+]),
+tech: t('Rolling out', 'up', 'Local internet and data projects are drawing attention', 'New rollouts and online city services are being announced, and residents are asking about cost and privacy.', 'Your internet service and how local government uses technology may change.', [
+c('Broadband', 'Nov 27', '[##]', 'addresses in the next phase', 'Neighborhoods are being added to a fiber internet rollout', S + 'which areas are next and what it costs.', 'Households and small businesses'),
+c('Public services', 'Nov 26', '', '', 'The city tests an online tool for permits and reports', S + 'what the tool does and how it handles personal data.', 'Residents and small businesses'),
+c('Infrastructure', 'Nov 25', '', '', 'A data center proposal draws questions about power and water', S + 'what is proposed and what residents are asking.', 'Nearby residents and utility customers')
+]),
+health: t('Steady, watching winter', 'flat', 'Local clinics and schools are preparing for cold and flu season', 'Vaccination clinics and school absences are the main stories.', 'Where to get care nearby and when to expect busy periods.', [
+c('Clinics', 'Nov 27', '', '', 'Free vaccination clinics open at libraries and community centers', S + 'where and when, and what to bring.', 'Families and older adults'),
+c('Schools', 'Nov 26', '[##]%', 'student absence rate', 'Schools report more sick days than at this time last year', S + 'what districts are recommending to families.', 'Parents and teachers'),
+c('Services', 'Nov 25', '', '', 'The county health department extends weekend hours', S + 'what services are available and how to book.', 'Residents without a regular doctor')
+]),
+climate: t('Planning for storms', 'up', 'Neighborhood flooding and heating costs are on local agendas', 'Drainage projects and winter assistance programs are drawing the most attention.', 'Flood risk on your street, your heating bill and local help programs.', [
+c('Flooding', 'Nov 27', '', '', 'Drainage upgrades are planned for low-lying neighborhoods', S + 'which streets are included and the schedule.', 'Homeowners and renters nearby'),
+c('Utilities', 'Nov 26', '[##]', 'households enrolled in winter assistance', 'Winter heating assistance applications are open', S + 'who qualifies and how to apply.', 'Low-income households and seniors'),
+c('Parks', 'Nov 25', '', '', 'Tree planting and park upgrades aim to cool the hottest blocks', S + 'where work starts and when.', 'Neighbors near affected parks')
+])
+}
+}
+};
+})();
+
+var state = { scope: 'national', theme: 'gov' };
+
+function esc(s) {
+return String(s).replace(/[&<>"']/g, function (ch) {
+return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+});
+}
+
+function arrowSvg(size, sw, color, rot) {
+return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(' + rot + ')"><path d="M7 17L17 7M9 7h8v8"></path></svg>';
+}
+
+function render() {
+var d = DATA[state.scope];
+var themes = META.map(function (m) {
+var x = d.themes[m.id];
+return { id: m.id, name: m.name, covers: m.covers, color: m.color, tint: m.tint, now: x.now, dir: x.dir, rot: x.rot, points: x.points, head: x.head, why: x.why, forYou: x.forYou, cards: x.cards };
+});
+var sel = themes.filter(function (t) { return t.id === state.theme; })[0] || themes[0];
+
+// scope buttons
+document.getElementById('scopeBtns').innerHTML = SCOPES.map(function (s, i) {
+var on = s.id === state.scope;
+return '<button type="button" data-scope="' + s.id + '" aria-pressed="' + on + '" style="min-height: 44px; padding: 0 22px; border: 0; ' + (i ? 'border-left: 1px solid #111827; ' : '') + 'cursor: pointer; font-size: 15px; font-weight: 600; background: ' + (on ? '#111827' : '#FFFFFF') + '; color: ' + (on ? '#FFFFFF' : '#111827') + '">' + s.name + '</button>';
+}).join('');
+
+document.getElementById('scopeLabel').textContent = 'Where society is right now · 30-second read · ' + d.label;
+document.getElementById('hero').textContent = d.hero;
+document.getElementById('forYouSub').textContent = 'How the big picture could touch your money, your routine and your choices · ' + d.label;
+
+// at a glance
+document.getElementById('glanceGrid').innerHTML = themes.map(function (t) {
+return '<a href="#tile-' + t.id + '" style="flex: 1 1 160px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; cursor: pointer">' +
+'<div style="font-size: 13px; font-weight: 600; color: ' + t.color + '">' + esc(t.name) + '</div>' +
+'<div style="font-size: 15px; font-weight: 600; line-height: 1.3">' + esc(t.now) + '</div>' +
+'<div style="display: flex; align-items: center; gap: 5px; font-size: 13px; color: #4B5563">' + arrowSvg(14, 2.6, t.color, t.rot) + esc(t.dir) + '</div>' +
+'<div style="font-size: 13px; font-weight: 600; color: ' + t.color + '">See what’s happening ↓</div>' +
+'</a>';
+}).join('');
+
+// big tiles
+document.getElementById('tiles').innerHTML = themes.map(function (t) {
+return '<div id="tile-' + t.id + '" style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">' +
+'<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">' +
+'<div style="font-family: \'Space Grotesk\', sans-serif; font-weight: 600; font-size: 17px; color: ' + t.color + '">' + esc(t.name) + '</div>' +
+'<div style="display: flex; align-items: center; gap: 6px; background: ' + t.tint + '; color: ' + t.color + '; border-radius: 999px; padding: 5px 12px 5px 9px; font-size: 13px; font-weight: 600">' + arrowSvg(16, 2.4, t.color, t.rot) + esc(t.dir) + '</div>' +
+'</div>' +
+'<div style="font-size: 13px; line-height: 1.4; color: #4B5563">' + esc(t.covers) + '</div>' +
+'<div style="font-family: \'Space Grotesk\', sans-serif; font-weight: 600; font-size: 21px; line-height: 1.25">' + esc(t.head) + '</div>' +
+'<div style="font-size: 15px; line-height: 1.5; color: #4B5563">' + esc(t.why) + '</div>' +
+'<svg viewBox="0 0 120 40" preserveAspectRatio="none" width="100%" height="40" role="img" aria-label="Sample seven-day trend for ' + esc(t.name) + ': ' + esc(t.dir) + '" style="display: block"><polyline points="' + t.points + '" fill="none" stroke="' + t.color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline></svg>' +
+'<div style="background: #F3F4F6; border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.45; color: #111827"><span style="font-weight: 600">For you:</span> ' + esc(t.forYou) + '</div>' +
+'<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: auto">' +
+'<a href="#stories" data-theme="' + t.id + '" style="font-size: 14px; font-weight: 600; color: ' + t.color + '; text-decoration: none; padding: 12px 0; display: inline-block">See the stories behind this ↓</a>' +
+'<a href="#glance" style="font-size: 14px; font-weight: 600; color: #4B5563; text-decoration: none; padding: 12px 0; display: inline-block">↑ Back to overview</a>' +
+'</div></div>';
+}).join('');
+
+// for you
+document.getElementById('forYou').innerHTML = d.forYou.map(function (item) {
+return '<div style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">' +
+'<div style="font-family: \'Space Grotesk\', sans-serif; font-weight: 600; font-size: 19px; line-height: 1.3">' + esc(item.title) + '</div>' +
+'<div style="font-size: 15px; line-height: 1.5; color: #4B5563">' + esc(item.text) + '</div>' +
+'<div style="margin-top: auto; background: #F3F4F6; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #111827">' + esc(item.watch) + '</div>' +
+'</div>';
+}).join('');
+
+// tabs
+document.getElementById('tabs').innerHTML = themes.map(function (t) {
+var on = t.id === sel.id;
+return '<button type="button" data-theme="' + t.id + '" aria-pressed="' + on + '" style="min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 600; border: 1px solid ' + t.color + '; background: ' + (on ? t.color : '#FFFFFF') + '; color: ' + (on ? '#FFFFFF' : t.color) + '">' + esc(t.name) + '</button>';
+}).join('');
+
+// selected area header
+var selHead = document.getElementById('selHead');
+selHead.style.borderBottom = '2px solid ' + sel.color;
+selHead.innerHTML = '<h3 style="margin: 0; font-family: \'Space Grotesk\', sans-serif; font-weight: 700; font-size: 22px; color: ' + sel.color + '">' + esc(sel.name) + '</h3><div style="font-size: 15px; color: #4B5563">' + esc(sel.head) + '</div>';
+
+// story cards
+document.getElementById('cards').innerHTML = sel.cards.map(function (card) {
+return '<div style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">' +
+'<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">' +
+'<div style="background: ' + sel.tint + '; color: ' + sel.color + '; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 600">' + esc(card.tag) + '</div>' +
+'<div style="font-size: 13px; color: #4B5563">' + esc(card.date) + '</div></div>' +
+(card.hasStat ? '<div style="display: flex; align-items: baseline; gap: 10px"><div style="font-family: \'Space Grotesk\', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: ' + sel.color + '">' + esc(card.stat) + '</div><div style="font-size: 14px; color: #4B5563">' + esc(card.statLabel) + '</div></div>' : '') +
+'<div style="font-family: \'Space Grotesk\', sans-serif; font-weight: 600; font-size: 18px; line-height: 1.3">' + esc(card.headline) + '</div>' +
+'<div style="font-size: 15px; line-height: 1.5; color: #4B5563">' + esc(card.summary) + '</div>' +
+'<div style="font-size: 14px; line-height: 1.45; color: #111827"><span style="font-weight: 600">Affects:</span> ' + esc(card.affects) + '</div>' +
+'<div style="font-size: 13px; color: #4B5563; margin-top: auto">' + esc(card.source) + '</div>' +
+'</div>';
+}).join('');
+
+// back links
+document.getElementById('backRow').innerHTML =
+'<a href="#tile-' + sel.id + '" style="font-size: 14px; font-weight: 600; color: #1D4ED8; text-decoration: none; padding: 12px 0; display: inline-block">↑ Back to ' + esc(sel.name) + ' summary</a>' +
+'<a href="#glance" style="font-size: 14px; font-weight: 600; color: #1D4ED8; text-decoration: none; padding: 12px 0; display: inline-block">↑ Back to overview</a>';
+}
+
+document.addEventListener('click', function (e) {
+var s = e.target.closest('[data-scope]');
+if (s) { state.scope = s.getAttribute('data-scope'); render(); return; }
+var th = e.target.closest('[data-theme]');
+if (th) { state.theme = th.getAttribute('data-theme'); render(); }
+});
+
+render();
+</script>
+</body>
+</html>
